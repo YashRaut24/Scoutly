@@ -79,7 +79,7 @@ export default function AudioSummary({ reportText }) {
     }
   };
 
-  // --- 2. AI POWERED TTS (Full Text via OpenAI) ---
+  // --- 2. AI POWERED TTS (Full Text via Backend Neural TTS) ---
   const handleAIPlay = async () => {
     if (audioRef.current && isPaused) {
       audioRef.current.play();
@@ -115,7 +115,7 @@ export default function AudioSummary({ reportText }) {
       }
     } catch (err) {
       console.error('AI Audio error:', err);
-      alert('Could not generate AI Audio. Verify OPENAI_API_KEY in backend.');
+      alert('Could not generate AI Audio. Please try again.');
     } finally {
       setIsLoading(false);
     }

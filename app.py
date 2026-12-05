@@ -11,7 +11,8 @@ from dotenv import load_dotenv
 from groq import Groq
 from ddgs import DDGS
 import io
-import openai
+import edge_tts
+from gtts import gTTS
 
 # Load environment variables
 load_dotenv()
@@ -80,40 +81,70 @@ def fetch_live_search(query: str) -> tuple[str, dict]:
         print(f"Web search error: {e}")
         return "No live search results available.", {}
 
+EDGE_VOICE_MAP = {
+    "alloy": "en-US-AriaNeural",
+    "echo": "en-US-GuyNeural",
+    "fable": "en-GB-SoniaNeural",
+    "onyx": "en-US-ChristopherNeural",
+    "nova": "en-US-JennyNeural",
+    "shimmer": "en-AU-NatashaNeural",
+}
+
+
 class AudioSummaryRequest(BaseModel):
     text: str
-    voice: str = "alloy"  # alloy, echo, fable, onyx, nova, shimmer
+    voice: str = "alloy"
+
+
+def _clean_text_for_tts(text: str) -> str:
+    """Strips Markdown syntax so speech synthesis reads cleanly."""
+    clean_text = re.sub(r'\[(.*?)\]\(.*?\)', r'\1', text)
+    clean_text = re.sub(r'[*#_`~>]', '', clean_text)
+    clean_text = re.sub(r'\s+', ' ', clean_text).strip()
+    return clean_text
+
+
+async def _synthesize_edge_tts(text: str, voice: str) -> io.BytesIO:
+    """Generates MP3 audio bytes using Microsoft Edge's free neural TTS."""
+    edge_voice = EDGE_VOICE_MAP.get(voice, voice if "-" in voice else "en-US-AriaNeural")
+    communicate = edge_tts.Communicate(text, voice=edge_voice)
+    audio_stream = io.BytesIO()
+    async for chunk in communicate.stream():
+        if chunk["type"] == "audio":
+            audio_stream.write(chunk["data"])
+    if audio_stream.tell() == 0:
+        raise RuntimeError("Edge TTS returned empty audio stream.")
+    audio_stream.seek(0)
+    return audio_stream
+
+
+def _synthesize_gtts(text: str) -> io.BytesIO:
+    """Fallback MP3 synthesis using gTTS (no API key required)."""
+    audio_stream = io.BytesIO()
+    tts = gTTS(text=text, lang="en", slow=False)
+    tts.write_to_fp(audio_stream)
+    audio_stream.seek(0)
+    return audio_stream
+
 
 @app.post("/api/audio/summary")
 async def generate_audio_summary(req: AudioSummaryRequest):
-    """Streams MP3 audio reading the full report text."""
-    openai_api_key = os.environ.get("OPENAI_API_KEY")
-    if not openai_api_key:
-        raise HTTPException(
-            status_code=500, 
-            detail="OPENAI_API_KEY is missing in backend environment."
-        )
+    """Streams MP3 audio reading the full report text without requiring an OpenAI key."""
+    clean_text = _clean_text_for_tts(req.text)
+    if not clean_text:
+        raise HTTPException(status_code=400, detail="Report text cannot be empty.")
+
+    input_text = clean_text[:8000] if len(clean_text) > 8000 else clean_text
 
     try:
-        openai_client = openai.OpenAI(api_key=openai_api_key)
+        try:
+            audio_stream = await _synthesize_edge_tts(input_text, req.voice)
+        except Exception as edge_err:
+            print(f"Edge TTS failed ({edge_err}), falling back to gTTS...")
+            audio_stream = await asyncio.to_thread(_synthesize_gtts, input_text)
 
-        # Strip Markdown symbols so speech doesn't read out asterisks or brackets
-        clean_text = re.sub(r'[*#_`~]', '', req.text)
-        clean_text = re.sub(r'\[(.*?)\]\(.*?\)', r'\1', clean_text).strip()
-
-        # OpenAI tts-1 limit is 4096 characters per request
-        input_text = clean_text[:4000] if len(clean_text) > 4000 else clean_text
-
-        response = openai_client.audio.speech.create(
-            model="tts-1",
-            voice=req.voice,
-            input=input_text,
-            response_format="mp3"
-        )
-
-        audio_stream = io.BytesIO(response.content)
         return StreamingResponse(
-            audio_stream, 
+            audio_stream,
             media_type="audio/mpeg",
             headers={"Content-Disposition": "inline; filename=report_audio.mp3"}
         )
