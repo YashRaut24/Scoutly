@@ -20,17 +20,18 @@ load_dotenv()
 app = FastAPI(title="Scoutly API")
 
 allowed_origins = [
-    origin.strip()
+    origin.strip().strip("'\"").rstrip("/")
     for origin in os.getenv(
         "FRONTEND_ORIGINS",
-        "http://localhost:5173,http://localhost:3000"
+        "http://localhost:5173,http://localhost:3000,https://scoutly-amber.vercel.app"
     ).split(",")
-    if origin.strip()
+    if origin.strip().strip("'\"").rstrip("/")
 ]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
+    allow_origin_regex=r"^https://scoutly(-[a-zA-Z0-9-]+)?\.vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

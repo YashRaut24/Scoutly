@@ -23,12 +23,30 @@ const { initCronRunner } = require('./services/cronRunner');
 const botHistoryRoutes = require('./routes/botHistory');
 
 const app = express();
-const allowedOrigins = (process.env.FRONTEND_ORIGINS || 'http://localhost:5173,http://localhost:3000')
+const DEFAULT_FRONTEND_ORIGINS =
+  'http://localhost:5173,http://localhost:3000,https://scoutly-amber.vercel.app';
+const allowedOrigins = (process.env.FRONTEND_ORIGINS || DEFAULT_FRONTEND_ORIGINS)
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, ''))
   .filter(Boolean);
+const vercelPreviewPattern = /^https:\/\/scoutly(-[a-z0-9-]+)?\.vercel\.app$/i;
 
-app.use(cors({ origin: allowedOrigins }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(normalized) || vercelPreviewPattern.test(normalized)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    optionsSuccessStatus: 204
+  })
+);
 app.use(express.json());
 
 app.get('/health', (req, res) => {

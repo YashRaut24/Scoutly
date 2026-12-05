@@ -76,7 +76,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
                 <UserIcon size={16} className="input-icon" />
                 <input
                   type="text"
-                  placeholder="John Doe"
+                  placeholder="Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required={!isLogin}
