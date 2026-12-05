@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect } from 'react';
+import { BACKEND_API_URL } from '../config';
 
 const getCookie = (name) => {
   if (typeof document === 'undefined') return null;
@@ -41,7 +42,7 @@ export function AuthProvider({ children }) {
 
   const fetchUserProfile = async (authToken) => {
     try {
-      const res = await fetch('http://localhost:5000/api/auth/me', {
+      const res = await fetch(`${BACKEND_API_URL}/api/auth/me`, {
         headers: { Authorization: `Bearer ${authToken}` }
       });
       if (res.ok) {

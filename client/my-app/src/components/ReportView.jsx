@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ExternalLink, Share2, Check, Lock, Globe } from 'lucide-react';
 import AudioSummary from './AudioSummary';
+import { BACKEND_API_URL } from '../config';
 import './ReportView.css';
 
 export default function ReportView({ query, content, citations = {}, isPinned, onTogglePin, activeReportId, authFetch }) {
@@ -15,7 +16,7 @@ export default function ReportView({ query, content, citations = {}, isPinned, o
     setLoadingShare(true);
 
     try {
-      const res = await authFetch(`http://localhost:5000/api/history/${activeReportId}/share`, {
+      const res = await authFetch(`${BACKEND_API_URL}/api/history/${activeReportId}/share`, {
         method: 'PATCH'
       });
       if (res.ok) {
@@ -42,7 +43,13 @@ export default function ReportView({ query, content, citations = {}, isPinned, o
   return (
     <div className="report-view-container">
       <div className="report-header">
-        <h2>Report: {query}</h2>
+        <div className="report-title-block">
+          <span>Report</span>
+          <div className="report-title-row">
+            <h2>{query}</h2>
+            <i aria-hidden="true" />
+          </div>
+        </div>
         {activeReportId && (
           <div className="report-actions">
             <button

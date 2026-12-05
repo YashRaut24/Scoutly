@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Search, Zap, Compass, Bot } from 'lucide-react';
+import { ArrowRight, Zap, FileText } from 'lucide-react';
 import './ResearchForm.css';
 
-export default function ResearchForm({ onSubmit, isLoading, onToggleBot, isBotOpen }) {
+export default function ResearchForm({ onSubmit, isLoading }) {
   const [prompt, setPrompt] = useState('');
   const [depth, setDepth] = useState('quick');
 
@@ -29,22 +29,9 @@ export default function ResearchForm({ onSubmit, isLoading, onToggleBot, isBotOp
               className={`depth-btn ${depth === 'deep' ? 'active' : ''}`}
               onClick={() => setDepth('deep')}
             >
-              <Compass size={14} /> Deep Dive
+              <FileText size={14} /> Deep Dive
             </button>
           </div>
-
-          <button
-            type="button"
-            className={`bot-toggle-btn ${isBotOpen ? 'active' : ''}`}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onToggleBot();
-            }}
-            title="Toggle Scoutly Assistant"
-          >
-            <Bot size={16} />
-          </button>
         </div>
 
         <div className="input-row">
@@ -57,8 +44,8 @@ export default function ResearchForm({ onSubmit, isLoading, onToggleBot, isBotOp
             disabled={isLoading}
           />
           <button type="submit" className="submit-btn" disabled={isLoading || !prompt.trim()}>
-            <Search size={16} />
             <span>{isLoading ? 'Researching...' : 'Start Research'}</span>
+            <ArrowRight size={18} />
           </button>
         </div>
       </form>

@@ -3,13 +3,15 @@ const Schedule = require('../models/Schedule');
 const ResearchHistory = require('../models/ResearchHistory');
 const { sendDigestEmail } = require('./mailer');
 
+const FASTAPI_URL = (process.env.FASTAPI_URL || 'http://localhost:8000').replace(/\/+$/, '');
+
 async function executeResearchTask(schedule) {
   try {
     console.log(`[CRON] Executing scheduled digest: "${schedule.query}" for ${schedule.email}`);
 
     // Call FastAPI research streaming endpoint
     const response = await fetch(
-      `http://localhost:8000/api/research/stream?query=${encodeURIComponent(schedule.query)}&depth=${encodeURIComponent(schedule.depth)}`
+      `${FASTAPI_URL}/api/research/stream?query=${encodeURIComponent(schedule.query)}&depth=${encodeURIComponent(schedule.depth)}`
     );
 
     if (!response.ok) {

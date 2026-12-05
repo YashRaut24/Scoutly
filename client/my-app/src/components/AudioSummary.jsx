@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, Square, Volume2, Sparkles, Loader2 } from 'lucide-react';
+import { AI_API_URL } from '../config';
 import './AudioSummary.css';
 
 export default function AudioSummary({ reportText }) {
@@ -96,7 +97,7 @@ export default function AudioSummary({ reportText }) {
     setIsLoading(true);
 
     try {
-      const res = await fetch('http://localhost:8000/api/audio/summary', {
+      const res = await fetch(`${AI_API_URL}/api/audio/summary`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: reportText, voice: 'alloy' })
@@ -166,6 +167,12 @@ export default function AudioSummary({ reportText }) {
             {isLoading ? 'Synthesizing Full Audio...' : isPlaying ? 'Playing Report' : 'Click to listen to full report'}
           </span>
         </div>
+      </div>
+
+      <div className="audio-waveform" aria-hidden="true">
+        {Array.from({ length: 42 }).map((_, index) => (
+          <span key={index} />
+        ))}
       </div>
 
       <div className="audio-mode-toggle">

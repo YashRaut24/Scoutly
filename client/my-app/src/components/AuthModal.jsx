@@ -1,6 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { X, Lock, Mail, User as UserIcon, LogIn, UserPlus } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { BACKEND_API_URL } from '../config';
 import './AuthModal.css';
 
 export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
@@ -32,7 +33,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
     const payload = isLogin ? { email, password } : { email, password, name };
 
     try {
-      const res = await fetch(`http://localhost:5000${endpoint}`, {
+      const res = await fetch(`${BACKEND_API_URL}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

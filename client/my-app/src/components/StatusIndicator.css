@@ -1,91 +1,101 @@
-/* Container */
 .status-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 16px;
-    border-radius: 9999px;
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    margin-bottom: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .status-icon-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
 }
 
 .status-icon {
-    width: 18px;
-    height: 18px;
+  width: 17px;
+  height: 17px;
 }
 
 .status-text-container {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 .status-phase-title {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .status-message-text {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-main);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Phase Variant Colors & Animations */
 .phase-initializing .status-icon {
-    color: var(--accent-primary);
-    animation: status-spin 1.5s linear infinite;
+  color: var(--accent-primary);
+  animation: status-spin 1.5s linear infinite;
 }
 
 .phase-searching .status-icon {
-    color: var(--warning);
-    animation: status-pulse-glow 1.2s ease-in-out infinite alternate;
+  color: var(--warning);
+  animation: status-pulse-glow 1.2s ease-in-out infinite alternate;
 }
 
 .phase-reading .status-icon {
-    color: #a855f7;
-    animation: status-pulse-glow 1.2s ease-in-out infinite alternate;
+  color: var(--accent-primary);
+  animation: status-pulse-glow 1.2s ease-in-out infinite alternate;
 }
 
 .phase-optimizing .status-icon {
-    color: var(--accent-strong);
-    animation: status-spin 2s linear infinite;
+  color: var(--accent-strong);
+  animation: status-spin 2s linear infinite;
 }
 
 .phase-complete .status-icon {
-    color: var(--success);
+  color: var(--success);
 }
 
-/* Keyframe Animations */
 @keyframes status-spin {
-    from {
-        transform: rotate(0deg);
-    }
+  from {
+    transform: rotate(0deg);
+  }
 
-    to {
-        transform: rotate(360deg);
-    }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes status-pulse-glow {
-    from {
-        opacity: 0.6;
-        transform: scale(0.95);
-    }
+  from {
+    opacity: 0.62;
+    transform: scale(0.96);
+  }
 
-    to {
-        opacity: 1;
-        transform: scale(1.05);
-    }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
 }

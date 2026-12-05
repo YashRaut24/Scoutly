@@ -1,190 +1,279 @@
 .report-view-container {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 24px;
-    margin-top: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    transition: all 0.3s ease;
+  margin-top: 18px;
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.035), transparent 42%),
+    var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+[data-theme='light'] .report-view-container {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.78), transparent 56%),
+    var(--bg-card);
 }
 
 .report-view-container.pinned-dock {
-    border-color: var(--pinned-border);
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
+  border-color: var(--pinned-border);
+  box-shadow: 0 0 0 3px var(--pinned-bg);
 }
 
 .report-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 20px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
 }
 
-.report-header h2 {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--text-main);
-    margin: 0;
+.report-title-block {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.report-title-block > span {
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.report-title-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.report-title-row h2 {
+  color: var(--text-primary);
+  font-size: 30px;
+  font-weight: 850;
+  letter-spacing: 0.22em;
+  line-height: 1.12;
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.report-title-row i {
+  display: block;
+  width: 110px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-primary), var(--border-color));
 }
 
 .report-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
 }
 
 .public-share-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 8px 14px;
-    border-radius: 10px;
-    border: 1px solid var(--border-color);
-    background: var(--bg-hover);
-    color: var(--text-main);
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .public-share-btn:hover:not(:disabled) {
-    border-color: var(--border-hover);
-    transform: translateY(-1px);
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
 }
 
 .public-share-btn.is-public {
-    background: var(--surface-strong);
-    color: var(--accent-primary);
-    border-color: var(--accent-primary);
+  background: var(--accent-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .public-share-panel {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 8px 0 16px;
-    padding: 10px 12px;
-    background: var(--bg-secondary);
-    border: 1px dashed var(--accent-primary);
-    border-radius: 10px;
-    font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 18px;
+  padding: 11px 12px;
+  border: 1px dashed var(--accent-primary);
+  border-radius: 7px;
+  background: var(--surface-alt);
+  font-size: 12px;
 }
 
 .public-share-link-text {
-    color: var(--text-main);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .copy-share-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: transparent;
-    border: none;
-    color: var(--accent-primary);
-    cursor: pointer;
-    font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-primary);
+  cursor: pointer;
+  font-weight: 800;
 }
 
 .sources-container {
-    margin: 16px 0;
-    padding: 14px 16px;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
+  margin: 18px 0;
 }
 
 .sources-container h4 {
-    margin: 0 0 10px 0;
-    font-size: 14px;
-    color: var(--text-muted);
+  margin: 0 0 12px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .source-list {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .source-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: var(--bg-hover);
-    border: 1px solid var(--border-color);
-    color: var(--accent-primary);
-    font-size: 12px;
-    text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.source-chip:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
+  color: var(--accent-primary);
 }
 
 .report-body {
-    color: var(--text-main);
-    font-size: 14px;
-    line-height: 1.7;
-    white-space: pre-wrap;
+  margin-top: 18px;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.72;
+  white-space: pre-wrap;
 }
 
 .report-title-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .pinned-badge {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    background-color: var(--pinned-bg);
-    color: var(--accent-primary);
-    border: 1px solid var(--pinned-border);
-    padding: 2px 8px;
-    border-radius: 9999px;
+  padding: 2px 8px;
+  border: 1px solid var(--pinned-border);
+  border-radius: 999px;
+  background: var(--pinned-bg);
+  color: var(--accent-primary);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
 .report-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background-color: var(--bg-hover);
-    color: var(--text-main);
-    border: 1px solid var(--border-color);
-    padding: 8px 14px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 0.2s ease;
 }
 
 .report-btn:hover {
-    border-color: var(--border-hover);
+  border-color: var(--border-hover);
 }
 
 .pin-action-btn.is-active {
-    background-color: var(--accent-primary);
-    border-color: var(--accent-primary);
-    color: #ffffff;
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--accent-ink);
 }
 
 .btn-icon {
-    width: 15px;
-    height: 15px;
+  width: 15px;
+  height: 15px;
 }
 
 .report-content {
-    color: var(--text-main);
-    font-size: 14px;
-    line-height: 1.7;
-    white-space: pre-wrap;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 760px) {
+  .report-view-container {
+    padding: 18px;
+  }
+
+  .report-header {
+    flex-direction: column;
+  }
+
+  .report-actions,
+  .public-share-btn {
+    width: 100%;
+  }
+
+  .report-title-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .report-title-row h2 {
+    font-size: 24px;
+    letter-spacing: 0.16em;
+  }
 }

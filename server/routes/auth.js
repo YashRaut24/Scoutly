@@ -5,7 +5,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'scoutly_jwt_secret_key';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // @route POST /api/auth/register
 router.post('/register', async (req, res) => {

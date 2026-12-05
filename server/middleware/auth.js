@@ -11,7 +11,7 @@ module.exports = function (req, res, next) {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'scoutly_jwt_secret_key');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded; // Attach { id: user._id, email: user.email } to request
     next();
   } catch (err) {

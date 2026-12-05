@@ -9,7 +9,8 @@ import ThemeToggle from './components/ThemeToggle';
 import ScoutlyBot from './components/ScoutlyBot';
 import AuthModal from './components/AuthModal';
 import SchedulesModal from './components/SchedulesModal';
-import { LogIn, LogOut, User as UserIcon, Calendar } from 'lucide-react';
+import { Bot, ChevronDown, LogIn, LogOut, Calendar } from 'lucide-react';
+import { AI_API_URL, BACKEND_API_URL } from './config';
 
 export default function App() {
   const { user, token, logout, authFetch } = useContext(AuthContext);
@@ -21,7 +22,7 @@ export default function App() {
   }); 
   const [currentReport, setCurrentReport] = useState(null);
 
-  const [isBotOpen, setIsBotOpen] = useState(false);
+  const [isBotOpen, setIsBotOpen] = useState(true);
   const [query, setQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [currentStatus, setCurrentStatus] = useState(null);
@@ -51,7 +52,7 @@ export default function App() {
 
   const fetchPublicReport = async (shareToken) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/public/report/${shareToken}`);
+      const res = await fetch(`${BACKEND_API_URL}/api/public/report/${shareToken}`);
       if (res.ok) {
         const data = await res.json();
         setQuery(data.query);
@@ -78,6 +79,15 @@ export default function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
+  const handleNewResearch = () => {
+    setActiveReportId(null);
+    setCurrentReport(null);
+    setQuery('');
+    setReport('');
+    setCitations({});
+    setCurrentStatus(null);
+  };
+
   useEffect(() => {
     if (!token || isPublicView) {
       setHistory([]);
@@ -86,7 +96,7 @@ export default function App() {
 
     const fetchHistory = async () => {
       try {
-        const res = await authFetch('http://localhost:5000/api/history');
+        const res = await authFetch(`${BACKEND_API_URL}/api/history`);
         if (res.ok) {
           const data = await res.json();
           setHistory(data);
@@ -101,7 +111,7 @@ export default function App() {
 
   const handleDeleteHistory = async (id) => {
     try {
-      const res = await authFetch(`http://localhost:5000/api/history/${id}`, {
+      const res = await authFetch(`${BACKEND_API_URL}/api/history/${id}`, {
         method: 'DELETE'
       });
       if (res.ok) {
@@ -120,7 +130,7 @@ export default function App() {
 
   const handleTogglePin = async (id) => {
     try {
-      const res = await authFetch(`http://localhost:5000/api/history/${id}/pin`, {
+      const res = await authFetch(`${BACKEND_API_URL}/api/history/${id}/pin`, {
         method: 'PATCH'
       });
       if (res.ok) {
@@ -141,7 +151,7 @@ export default function App() {
     if (!token) return null;
 
     try {
-      const res = await authFetch('http://localhost:5000/api/history', {
+      const res = await authFetch(`${BACKEND_API_URL}/api/history`, {
         method: 'POST',
         body: JSON.stringify({
           query: queryText,
@@ -180,7 +190,7 @@ export default function App() {
 
     try {
       const response = await fetch(
-        `http://localhost:8000/api/research/stream?query=${encodeURIComponent(prompt)}&depth=${encodeURIComponent(depth)}`
+        `${AI_API_URL}/api/research/stream?query=${encodeURIComponent(prompt)}&depth=${encodeURIComponent(depth)}`
       );
 
       if (!response.ok) {
@@ -249,10 +259,12 @@ export default function App() {
   const isCurrentPinned = activeItem ? activeItem.isPinned : false;
 
   return (
-    <div className="app-container">
+    <div className={`app-container ${isPublicView ? 'public-view' : ''} ${!isPublicView && isBotOpen ? 'has-bot' : ''}`}>
       {!isPublicView && (
         <HistorySidebar
+          activeReportId={activeReportId}
           history={history}
+          onNewResearch={handleNewResearch}
           onSelectReport={(item) => {
             setCurrentReport(item);
             setQuery(item.query);
@@ -270,13 +282,16 @@ export default function App() {
         <div className="top-bar">
           <header className="workspace-header">
             <div>
-              <h1 className="workspace-title">Scoutly Agent</h1>
+              <h1 className="workspace-title">
+                <span>Scoutly</span>
+                <span className="title-accent">Agent</span>
+              </h1>
               <p className="workspace-subtitle">
                 {isPublicView ? 'Public Shared Report View' : 'Autonomous Web Research Engine'}
               </p>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div className="header-actions">
               {user && !isPublicView && (
                 <button
                   onClick={() => setIsScheduleModalOpen((prev) => !prev)}
@@ -289,6 +304,17 @@ export default function App() {
 
               <ThemeToggle theme={theme} onToggle={toggleTheme} />
 
+              {!isBotOpen && !isPublicView && (
+                <button
+                  type="button"
+                  className="bot-reopen-btn"
+                  onClick={() => setIsBotOpen(true)}
+                  title="Open Scoutly Bot"
+                >
+                  <Bot size={16} />
+                </button>
+              )}
+
               {isPublicView ? (
                 <button
                   onClick={() => {
@@ -300,11 +326,14 @@ export default function App() {
                   Want to add this in your chat?
                 </button>
               ) : user ? (
-                <div className="user-profile-badge">
-                  <UserIcon size={14} />
-                  <span>{user.name || user.email}</span>
+                <div className="user-controls">
+                  <div className="user-profile-badge">
+                    <span className="user-avatar">{(user.name || user.email || 'U').charAt(0).toUpperCase()}</span>
+                    <span>{user.name || user.email}</span>
+                    <ChevronDown size={14} />
+                  </div>
                   <button onClick={logout} className="logout-btn" title="Log Out">
-                    <LogOut size={14} />
+                    <LogOut size={16} />
                   </button>
                 </div>
               ) : (
@@ -326,8 +355,6 @@ export default function App() {
           <ResearchForm
             onSubmit={handleStartResearch}
             isLoading={isSearching}
-            onToggleBot={() => setIsBotOpen((prev) => !prev)}
-            isBotOpen={isBotOpen}
           />
         )}
 
@@ -346,13 +373,16 @@ export default function App() {
         )}
       </main>
 
-      {isBotOpen && (
+      {!isPublicView && isBotOpen && (
         <ScoutlyBot
           key={currentReport?._id || 'no-report'}
           isOpen={isBotOpen}
           onClose={() => setIsBotOpen(false)}
           reportContext={currentReport?.report || ''}
           reportId={currentReport?._id || null}
+          reportTitle={query || currentReport?.query || ''}
+          sourceCount={Object.keys(citations || {}).length}
+          updatedAt={currentReport?.updatedAt || currentReport?.createdAt || null}
         />
       )}
 

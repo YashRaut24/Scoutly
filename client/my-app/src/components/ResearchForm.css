@@ -1,169 +1,187 @@
 /* src/components/ResearchForm.css */
 .research-form-container {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 
 .research-form {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 18px 18px 16px;
-    border: 1px solid var(--border-color);
-    border-radius: 18px;
-    background-color: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 22px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.035), transparent 48%),
+    var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme='light'] .research-form {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.85), transparent 58%),
+    var(--bg-card);
 }
 
 .form-controls-bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
 }
 
 .depth-selector {
-    display: inline-flex;
-    align-items: center;
-    background-color: var(--bg-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 4px;
-    gap: 4px;
-    flex-wrap: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: nowrap;
 }
 
 .depth-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: 9px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.depth-btn::after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 2px;
+  background: transparent;
+  content: '';
 }
 
 .depth-btn:hover:not(.active) {
-    color: var(--text-main);
-    background-color: var(--bg-hover);
+  color: var(--accent-primary);
 }
 
 .depth-btn.active {
-    background-color: var(--accent-strong);
-    color: #ffffff;
-    border-color: var(--accent-strong);
+  color: var(--accent-strong);
 }
 
-.bot-toggle-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
-    background-color: var(--bg-primary);
-    color: var(--text-main);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    margin-left: auto;
+[data-theme='light'] .depth-btn.active {
+  color: var(--accent-primary);
 }
 
-.bot-toggle-btn:hover,
-.bot-toggle-btn.active {
-    background-color: var(--bg-hover);
-    border-color: var(--border-hover);
+.depth-btn.active::after {
+  background: var(--accent-primary);
 }
 
 .input-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 220px);
+  align-items: center;
+  gap: 14px;
 }
 
 .research-input {
-    flex: 1;
-    min-height: 54px;
-    background-color: var(--bg-primary);
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
-    padding: 14px 16px;
-    border-radius: 12px;
-    font-size: 15px;
-    outline: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+  width: 100%;
+  min-height: 58px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  background: var(--input-bg);
+  color: var(--text-main);
+  font-size: 15px;
+  outline: none;
+  padding: 15px 18px;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .research-input::placeholder {
-    color: var(--text-subtle);
+  color: var(--text-subtle);
 }
 
 .research-input:focus {
-    border-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .submit-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: 178px;
-    min-height: 54px;
-    background-color: var(--accent-primary);
-    color: #ffffff;
-    border: none;
-    padding: 12px 18px;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.01em;
-    cursor: pointer;
-    transition: background-color 0.2s ease, opacity 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 58px;
+  border: 1px solid var(--accent-strong);
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent-primary));
+  color: var(--accent-ink);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  padding: 12px 18px;
+  text-transform: uppercase;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    filter 0.2s ease;
 }
 
 .submit-btn:hover:not(:disabled) {
-    background-color: var(--accent-hover);
+  filter: brightness(1.04);
+  transform: translateY(-1px);
 }
 
 .submit-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+  cursor: not-allowed;
+  opacity: 0.58;
 }
 
-.btn-search-icon {
-    width: 16px;
-    height: 16px;
-}
-
-.selector-row {
-    display: flex;
-    align-items: center;
-}
-
+.selector-row,
 .depth-option,
 .bot-icon-pill,
 .bot-icon-btn,
 .input-group {
-    display: flex;
-    gap: 12px;
+  display: flex;
+  gap: 12px;
 }
 
 .depth-icon,
 .bot-btn-icon {
-    width: 14px;
-    height: 14px;
+  width: 14px;
+  height: 14px;
 }
 
 .depth-option:disabled,
 .bot-icon-pill:disabled,
 .bot-icon-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (max-width: 720px) {
+  .research-form {
+    padding: 18px;
+  }
+
+  .input-row {
+    grid-template-columns: 1fr;
+  }
+
+  .depth-selector {
+    gap: 16px;
+    overflow-x: auto;
+  }
 }

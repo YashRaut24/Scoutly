@@ -1,16 +1,42 @@
-import { useState, useRef, useEffect, useContext } from 'react';
-import { Bot, X, Send, ExternalLink, Loader2, History, Plus, Trash2, MessageSquare } from 'lucide-react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import {
+  Bot,
+  ChevronRight,
+  Clock3,
+  Crosshair,
+  ExternalLink,
+  FileText,
+  History,
+  LayoutGrid,
+  ListChecks,
+  Loader2,
+  Maximize2,
+  MessageSquare,
+  Minimize2,
+  Plus,
+  Send,
+  Sparkles,
+  Trash2,
+  X
+} from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { AI_API_URL, BACKEND_API_URL } from '../config';
 import './ScoutlyBot.css';
 
-const DEFAULT_WELCOME = {
-  sender: 'bot',
-  text: 'Hello! I am Scoutly Bot. Ask me anything about the generated research report or request live updates on topics mentioned in it.'
-};
-
-// API Ports: FastAPI AI Service (8000) vs Node Backend (5000)
-const AI_API_URL = 'http://localhost:8000';
-const BACKEND_API_URL = 'http://localhost:5000';
+const SUGGESTED_QUESTIONS = [
+  {
+    icon: Sparkles,
+    text: 'What are the key highlights?'
+  },
+  {
+    icon: ListChecks,
+    text: 'Summarize the gameplay rules.'
+  },
+  {
+    icon: LayoutGrid,
+    text: 'List the different formats.'
+  }
+];
 
 const toSessionSummary = (session) => {
   const messages = session.messages || [];
@@ -27,19 +53,40 @@ const toSessionSummary = (session) => {
   };
 };
 
+const formatUpdatedLabel = (value, hasReport) => {
+  if (!value) return hasReport ? 'Recently updated' : 'Waiting for report';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return hasReport ? 'Recently updated' : 'Waiting for report';
+  }
+
+  return date.toLocaleString([], {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit'
+  });
+};
+
 export default function ScoutlyBot({
   isOpen,
   onClose,
   reportContext,
-  reportId = null
+  reportId = null,
+  reportTitle = '',
+  sourceCount = 0,
+  updatedAt = null
 }) {
-  const [messages, setMessages] = useState([DEFAULT_WELCOME]);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [historyList, setHistoryList] = useState([]);
   const [historyReportId, setHistoryReportId] = useState(reportId);
   const [activeSessionId, setActiveSessionId] = useState(null);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const messagesEndRef = useRef(null);
   const { token } = useContext(AuthContext);
@@ -50,7 +97,6 @@ export default function ScoutlyBot({
     }
   }, [messages, isLoading, isOpen, showHistory]);
 
-  // Fetch history drawer items when opened
   useEffect(() => {
     if (!showHistory || !token || !reportId) {
       return;
@@ -64,6 +110,7 @@ export default function ScoutlyBot({
         const res = await fetch(`${BACKEND_API_URL}/api/bot/history?${params.toString()}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
+
         if (res.ok && !ignore) {
           const data = await res.json();
           setHistoryReportId(reportId);
@@ -88,10 +135,10 @@ export default function ScoutlyBot({
       const res = await fetch(`${BACKEND_API_URL}/api/bot/history/${sessionId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+
       if (res.ok) {
         const session = await res.json();
-        const savedMessages = session.messages || [];
-        setMessages(savedMessages.length > 0 ? savedMessages : [DEFAULT_WELCOME]);
+        setMessages(session.messages || []);
         setActiveSessionId(session._id);
         setShowHistory(false);
       }
@@ -102,19 +149,22 @@ export default function ScoutlyBot({
 
   const startNewChat = () => {
     setActiveSessionId(null);
-    setMessages([DEFAULT_WELCOME]);
+    setMessages([]);
     setShowHistory(false);
   };
 
   const deleteSession = async (e, sessionId) => {
     e.stopPropagation();
+
     try {
       const res = await fetch(`${BACKEND_API_URL}/api/bot/history/${sessionId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
+
       if (res.ok) {
-        setHistoryList((prev) => prev.filter((s) => s._id !== sessionId));
+        setHistoryList((prev) => prev.filter((session) => session._id !== sessionId));
+
         if (activeSessionId === sessionId) {
           startNewChat();
         }
@@ -124,13 +174,11 @@ export default function ScoutlyBot({
     }
   };
 
-  const visibleHistoryList = reportId && historyReportId === reportId ? historyList : [];
-
-  if (!isOpen) return null;
-
   const handleSend = async (e) => {
     e.preventDefault();
+
     const userQuery = input.trim();
+
     if (!userQuery || isLoading) return;
 
     if (!reportId) {
@@ -163,13 +211,12 @@ export default function ScoutlyBot({
     setIsLoading(true);
 
     try {
-      // Send query to Python AI service
       const res = await fetch(`${AI_API_URL}/api/assistant/explain`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           reportContext: reportContext || 'No report context available.',
-          userQuery: userQuery
+          userQuery
         })
       });
 
@@ -184,41 +231,36 @@ export default function ScoutlyBot({
 
       setMessages((prev) => [...prev, botMsg]);
 
-      // Save interaction to Node backend database
-      if (token) {
-        const saveRes = await fetch(`${BACKEND_API_URL}/api/bot/history/save`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            reportId,
-            sessionId: activeSessionId,
-            title: userQuery,
-            userMessage: userMsg,
-            botMessage: botMsg
-          })
+      const saveRes = await fetch(`${BACKEND_API_URL}/api/bot/history/save`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          reportId,
+          sessionId: activeSessionId,
+          title: userQuery,
+          userMessage: userMsg,
+          botMessage: botMsg
+        })
+      });
+
+      if (saveRes.ok) {
+        const savedSession = await saveRes.json();
+        const summary = toSessionSummary(savedSession);
+
+        setActiveSessionId(savedSession._id);
+        setHistoryReportId(reportId);
+        setHistoryList((prev) => {
+          const exists = prev.some((item) => item._id === savedSession._id);
+
+          if (exists) {
+            return prev.map((item) => (item._id === savedSession._id ? summary : item));
+          }
+
+          return [summary, ...prev];
         });
-
-        if (saveRes.ok) {
-          const savedSession = await saveRes.json();
-          const summary = toSessionSummary(savedSession);
-
-          setActiveSessionId(savedSession._id);
-          setHistoryReportId(reportId);
-          setHistoryList((prev) => {
-            const exists = prev.some((item) => item._id === savedSession._id);
-
-            if (exists) {
-              return prev.map((item) =>
-                item._id === savedSession._id ? summary : item
-              );
-            }
-
-            return [summary, ...prev];
-          });
-        }
       }
     } catch (err) {
       console.error('Error querying Scoutly Bot:', err);
@@ -235,12 +277,20 @@ export default function ScoutlyBot({
     }
   };
 
+  const visibleHistoryList = reportId && historyReportId === reportId ? historyList : [];
+  const activeReportTitle = reportTitle || (reportId ? 'Current Report' : 'No Active Report');
+  const findingCount = reportContext
+    ? Math.max(1, Math.min(12, reportContext.split(/\n{2,}/).filter((chunk) => chunk.trim().length > 40).length))
+    : 0;
+  const updatedLabel = formatUpdatedLabel(updatedAt, Boolean(reportId));
+
+  if (!isOpen) return null;
+
   return (
-    <aside className="scoutly-bot-sidebar">
-      {/* Header */}
+    <aside className={`scoutly-bot-sidebar ${isExpanded ? 'is-expanded' : ''}`}>
       <div className="bot-header">
         <div className="bot-header-left">
-          <Bot className="bot-icon" size={18} />
+          <Bot className="bot-icon" size={21} />
           <span className="bot-title">Scoutly Bot</span>
         </div>
 
@@ -261,22 +311,30 @@ export default function ScoutlyBot({
           >
             <Plus size={16} />
           </button>
+          <button
+            type="button"
+            className="bot-action-btn"
+            onClick={() => setIsExpanded((prev) => !prev)}
+            title={isExpanded ? 'Reduce Panel' : 'Expand Panel'}
+          >
+            {isExpanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </button>
           <button type="button" className="bot-close-btn" onClick={onClose} title="Close">
             <X size={18} />
           </button>
         </div>
       </div>
 
-      {/* History Drawer View */}
       {showHistory ? (
         <div className="bot-history-container">
           <div className="history-header">
             <h4>Report Chat History</h4>
           </div>
+
           {visibleHistoryList.length === 0 ? (
-            <div className="empty-history">No previous chat history found.</div>
+            <div className="bot-empty-history">No previous chat history found.</div>
           ) : (
-            <div className="history-list">
+            <div className="bot-history-list">
               {visibleHistoryList.map((session) => (
                 <div
                   key={session._id}
@@ -291,6 +349,7 @@ export default function ScoutlyBot({
                     </span>
                   </div>
                   <button
+                    type="button"
                     className="delete-history-btn"
                     onClick={(e) => deleteSession(e, session._id)}
                     title="Delete Chat"
@@ -303,67 +362,112 @@ export default function ScoutlyBot({
           )}
         </div>
       ) : (
-        /* Message Chat Body */
-        <div className="bot-messages-container">
-          {messages.map((msg, idx) => (
-            <div key={idx} className={`message-row ${msg.sender}`}>
-              <div className={`chat-bubble ${msg.sender} ${msg.isError ? 'error' : ''}`}>
-                <div className="bubble-content">{msg.text}</div>
+        <>
+          <div className="bot-panel-scroll">
+            <section className="bot-context-card">
+              <span className="bot-section-eyebrow">Report Context</span>
+              <h3>{activeReportTitle}</h3>
+              <div className="bot-context-stats">
+                <div>
+                  <FileText size={17} />
+                  <span>{sourceCount} Sources</span>
+                </div>
+                <div>
+                  <Crosshair size={17} />
+                  <span>{findingCount} Findings</span>
+                </div>
+                <div>
+                  <Clock3 size={17} />
+                  <span>{updatedLabel}</span>
+                </div>
+              </div>
+            </section>
 
-                {msg.citationMap && Object.keys(msg.citationMap).length > 0 && (
-                  <div className="bot-citations-box">
-                    <div className="citations-header">Sources Consulted:</div>
-                    <div className="citations-list">
-                      {Object.values(msg.citationMap).map((cite, i) => (
-                        <a
-                          key={i}
-                          href={cite.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="citation-link"
-                        >
-                          <ExternalLink size={11} />
-                          <span>{cite.title || cite.url}</span>
-                        </a>
-                      ))}
+            <section className="suggested-questions">
+              <span className="bot-section-eyebrow">Suggested Questions</span>
+              <div className="suggestion-list">
+                {SUGGESTED_QUESTIONS.map(({ icon: Icon, text }) => (
+                  <button
+                    type="button"
+                    className="suggestion-card"
+                    key={text}
+                    onClick={() => setInput(text)}
+                  >
+                    <Icon size={17} />
+                    <span>{text}</span>
+                    <ChevronRight size={17} />
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {(messages.length > 0 || isLoading) && (
+              <div className="bot-messages-container">
+                {messages.map((msg, idx) => (
+                  <div key={idx} className={`message-row ${msg.sender}`}>
+                    <div className={`chat-bubble ${msg.sender} ${msg.isError ? 'error' : ''}`}>
+                      <div className="bubble-content">{msg.text}</div>
+
+                      {msg.citationMap && Object.keys(msg.citationMap).length > 0 && (
+                        <div className="bot-citations-box">
+                          <div className="citations-header">Sources Consulted:</div>
+                          <div className="citations-list">
+                            {Object.values(msg.citationMap).map((cite, index) => (
+                              <a
+                                key={index}
+                                href={cite.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="citation-link"
+                              >
+                                <ExternalLink size={11} />
+                                <span>{cite.title || cite.url}</span>
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+
+                {isLoading && (
+                  <div className="message-row bot">
+                    <div className="thinking-pill">
+                      <Loader2 className="spinner" size={14} />
+                      <span>Thinking...</span>
                     </div>
                   </div>
                 )}
+                <div ref={messagesEndRef} />
               </div>
-            </div>
-          ))}
+            )}
+          </div>
 
-          {isLoading && (
-            <div className="message-row bot">
-              <div className="thinking-pill">
-                <Loader2 className="spinner" size={14} />
-                <span>Thinking...</span>
-              </div>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-      )}
+          <form className="bot-input-form" onSubmit={handleSend}>
+            <input
+              type="text"
+              className="bot-input-field"
+              placeholder="Ask a question about this report..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={isLoading}
+            />
+            <button
+              type="submit"
+              className="bot-send-btn"
+              disabled={isLoading || !input.trim()}
+              title="Send"
+            >
+              <Send size={16} />
+            </button>
+          </form>
 
-      {/* Input Form Footer */}
-      {!showHistory && (
-        <form className="bot-input-form" onSubmit={handleSend}>
-          <input
-            type="text"
-            className="bot-input-field"
-            placeholder="Ask a question about this report..."
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            disabled={isLoading}
-          />
-          <button
-            type="submit"
-            className="bot-send-btn"
-            disabled={isLoading || !input.trim()}
-          >
-            <Send size={16} />
-          </button>
-        </form>
+          <div className="bot-online-status">
+            <span />
+            Scoutly is online
+          </div>
+        </>
       )}
     </aside>
   );
